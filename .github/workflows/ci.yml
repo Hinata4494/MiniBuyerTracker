@@ -1,0 +1,65 @@
+name: CI
+
+# Run on every pull request that targets main. GitHub re-runs this
+# automatically when the PR is opened, when new commits are pushed to it
+# (synchronize), and when it is reopened.
+on:
+  pull_request:
+    branches: [main]
+
+# If someone pushes again while a run is in progress, cancel the older run
+# so we don't waste minutes testing a commit that's already been superseded.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-tests:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        # The tests only import the crawler modules and exercise pure logic,
+        # so we need the pip packages but NOT the Playwright browser binary
+        # (no `playwright install`). This keeps the job fast.
+        run: pip install -r requirements.txt
+
+      - name: Run pytest
+        run: python -m pytest tests/ -v
+
+  web-checks:
+    name: Web lint & type-check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        # `npm ci` installs exactly what package-lock.json pins — a clean,
+        # reproducible install, unlike `npm install` which may update the lock.
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc --noEmit
