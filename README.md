@@ -1,5 +1,7 @@
 # MiniBuyerTracker
 
+[![CI](https://github.com/Hinata4494/MiniBuyerTracker/actions/workflows/ci.yml/badge.svg)](https://github.com/Hinata4494/MiniBuyerTracker/actions/workflows/ci.yml)
+
 Detects when new MGA's Miniverse products are added to Target's website, and shows the results in a small web app.
 
 Two pieces:
