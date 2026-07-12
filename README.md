@@ -31,13 +31,20 @@ If it fails with a bot-detection error, see "Why a headless browser?" above. If 
 
 ### Running it on a schedule
 
-There's no CI/cloud scheduler for this (GitHub Actions runners are cloud IPs and get blocked the same way described above) — run it periodically from your own machine instead. For example, a crontab entry to check every 6 hours:
+There's no CI/cloud scheduler for this (GitHub Actions runners are cloud IPs and get blocked the same way described above) — run it periodically from your own machine instead.
+
+`run_crawler.sh` is a cron-friendly wrapper: it pins the working directory, uses the venv's Python by absolute path, ensures `HOME`/`PATH` are sane under cron's bare environment, and appends timestamped output to `logs/crawler.log`. Point your scheduler at it rather than calling `python -m crawler` directly.
+
+To run every morning at 7:00 AM, add this line via `crontab -e`:
 
 ```
-0 */6 * * * cd /path/to/MiniBuyerTracker && /path/to/MiniBuyerTracker/.venv/bin/python -m crawler >> crawler.log 2>&1
+0 7 * * * /path/to/MiniBuyerTracker/run_crawler.sh
 ```
 
-(`crontab -e` to edit; on macOS you may need to grant `cron`/`Terminal` Full Disk Access. On Windows, use Task Scheduler with the equivalent command.)
+Notes:
+- Uses the machine's local time; the machine must be **on** when the job is due (cronie doesn't replay missed runs — use a systemd timer with `Persistent=true` if you need catch-up).
+- Watch runs with `tail -f logs/crawler.log`.
+- On macOS you may need to grant `cron`/`Terminal` Full Disk Access. On Windows, use Task Scheduler pointed at an equivalent command.
 
 ## Running the web app
 
