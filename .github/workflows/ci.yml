@@ -1,10 +1,13 @@
 name: CI
 
-# Run on every pull request that targets main. GitHub re-runs this
-# automatically when the PR is opened, when new commits are pushed to it
-# (synchronize), and when it is reopened.
+# Run on every pull request that targets main (GitHub re-runs automatically
+# when the PR is opened, when new commits are pushed to it, and when it is
+# reopened), AND on direct pushes to main so the badge and the Actions tab
+# reflect main's real state — including anything that lands via merge.
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 # If someone pushes again while a run is in progress, cancel the older run
